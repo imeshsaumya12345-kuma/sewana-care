@@ -1,0 +1,1586 @@
+﻿```html
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>සෙවණ Care (Sewana Care) | විශ්වාසවන්ත වැඩිහිටි රැකවරණය සහ දේපල කළමනාකරණය</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Sinhala"', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            850: '#0b5c56',
+                            900: '#0f766e',
+                            950: '#042f2e',
+                        },
+                        brand: {
+                            teal: '#0f766e',
+                            light: '#f0fdfa',
+                            gold: '#d97706',
+                            cream: '#fafaf9',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Sinhala', sans-serif;
+            background-color: #fafaf9;
+            scroll-behavior: smooth;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0f766e;
+            border-radius: 4px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Top Owner Revenue Demo Banner -->
+    <div class="bg-slate-900 text-amber-300 text-xs sm:text-sm py-2 px-4 text-center flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <span class="flex items-center gap-1.5 font-medium">
+            <i class="fa-solid fa-building-columns"></i>
+            වේදිකා හිමිකරුගේ සජීවී ආදායම:
+        </span>
+        <span class="bg-slate-800 text-white px-2.5 py-0.5 rounded-full border border-slate-700">
+            මුළු ආදායම: <strong id="owner-revenue-display" class="text-amber-400">රු. 0</strong>
+        </span>
+        <span class="bg-teal-900/80 text-teal-200 px-2.5 py-0.5 rounded-full border border-teal-700 text-[11px]" id="top-bank-badge">
+            <i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> බැංකු ගිණුම සම්බන්ධයි
+        </span>
+        <button onclick="switchView('admin')" class="text-xs underline text-amber-300 hover:text-white font-semibold ml-1">
+            බැංකු ගිණුම සහ වාර්තා බලන්න →
+        </button>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <button onclick="switchView('marketplace')" class="flex items-center gap-3 group text-left">
+                    <div class="w-11 h-11 rounded-xl bg-brand-teal flex items-center justify-center text-white shadow-md shadow-teal-900/20 group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-shield-heart text-xl"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="text-xl font-bold text-slate-900 leading-tight">සෙවණ <span class="text-brand-teal">Care</span></span>
+                        <span class="text-[11px] font-medium text-slate-500 -mt-0.5">විශ්වාසයේ රැකවරණය</span>
+                    </div>
+                </button>
+
+                <!-- Mode Switcher Navigation (Desktop) -->
+                <nav class="hidden lg:flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                    <button id="nav-marketplace" onclick="switchView('marketplace')" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-brand-teal shadow-sm">
+                        <i class="fa-solid fa-magnifying-glass mr-1.5"></i> සේවා සොයන්න
+                    </button>
+                    <button id="nav-register" onclick="switchView('register')" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> සේවාවක් ලියාපදිංචි කරන්න
+                    </button>
+                    <button id="nav-admin" onclick="switchView('admin')" class="nav-tab px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-wallet mr-1.5 text-amber-600"></i> මගේ ආදායම සහ බැංකු ගිණුම
+                    </button>
+                </nav>
+
+                <!-- Action Buttons & Counter -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Auth Status / Login Button -->
+                    <button id="auth-status-btn" onclick="openAuthModal()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+                        <i class="fa-solid fa-user-shield text-brand-teal"></i>
+                        <span id="auth-status-text" class="hidden sm:inline">සම්බන්ධ වෙමින්...</span>
+                    </button>
+                    <button onclick="openUnlockedDrawer()" class="relative flex items-center gap-2 bg-teal-50 hover:bg-teal-100 text-brand-teal border border-teal-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span class="hidden sm:inline">ලබාගත් අංක</span>
+                        <span id="unlocked-count-badge" class="bg-brand-teal text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Mode Switcher -->
+            <div class="flex lg:hidden items-center gap-1.5 pb-3 overflow-x-auto">
+                <button onclick="switchView('marketplace')" class="mobile-nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-teal text-white">
+                    සේවා සොයන්න
+                </button>
+                <button onclick="switchView('register')" class="mobile-nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+                    සේවාවක් ලියාපදිංචි කරන්න
+                </button>
+                <button onclick="switchView('admin')" class="mobile-nav-tab whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 text-amber-900">
+                    <i class="fa-solid fa-wallet mr-1"></i> මගේ ආදායම සහ බැංකු ගිණුම
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        <!-- VIEW 1: MARKETPLACE -->
+        <div id="view-marketplace">
+        <!-- Hero Section -->
+        <section id="home" class="relative bg-gradient-to-br from-teal-950 via-teal-900 to-teal-800 text-white overflow-hidden py-14 sm:py-20">
+            <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="max-w-3xl mx-auto text-center">
+                    <span class="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-amber-300 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full mb-5">
+                        <i class="fa-solid fa-shield-heart"></i>
+                        විදේශගත දරුවන් වෙනුවෙන් 100% විශ්වාසවන්ත සේවාව
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-4">
+                        ලංකාවේ ඔබේ <span class="text-amber-300">දෙමාපියන් සහ දේපල</span> ආරක්ෂිතව බලාගැනීමට
+                    </h1>
+                    <p class="text-teal-100 text-sm sm:text-lg leading-relaxed mb-8">
+                        පොලිස් වාර්තා, ග්‍රාම නිලධාරී සහතික සහ ජාතික හැඳුනුම්පත් තහවුරු කළ (Verified) වැඩිහිටි රැකවරණ සේවකයන් සහ දේපල කළමනාකරුවන් එකම තැනකින් සම්බන්ධ කරගන්න.
+                    </p>
+
+                    <!-- Quick Search Box -->
+                    <div class="bg-white p-2.5 sm:p-3 rounded-2xl shadow-2xl grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-slate-800">
+                        <select id="hero-district" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                            <option value="සියල්ල">සියලුම දිස්ත්‍රික්ක</option>
+                            <option value="කොළඹ">කොළඹ</option>
+                            <option value="ගම්පහ">ගම්පහ</option>
+                            <option value="මහනුවර">මහනුවර</option>
+                            <option value="ගාල්ල">ගාල්ල</option>
+                            <option value="කුරුණෑගල">කුරුණෑගල</option>
+                            <option value="කළුතර">කළුතර</option>
+                        </select>
+                        <select id="hero-category" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                            <option value="සියල්ල">සියලුම සේවාවන්</option>
+                            <option value="වැඩිහිටි රැකවරණය">වැඩිහිටි රැකවරණය</option>
+                            <option value="දේපල කළමනාකරණය">දේපල කළමනාකරණය</option>
+                            <option value="24/7 නේවාසික සේවය">24/7 නේවාසික සේවය</option>
+                        </select>
+                        <button onclick="applyHeroSearch()" class="w-full bg-brand-teal hover:bg-teal-800 text-white py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>සේවාවක් සොයන්න</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Service Providers Directory -->
+        <section id="directory" class="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">තහවුරු කළ සේවා සපයන්නන්</h2>
+                    <p class="text-slate-600 text-sm mt-1">විස්තර පරීක්ෂා කර අවශ්‍ය පුද්ගලයාගේ දුරකථන අංකය ක්ෂණිකව ලබාගන්න.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input id="search-input" oninput="renderProviders()" type="text" placeholder="නම හෝ ප්‍රදේශය සොයන්න..." class="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                    <select id="filter-district" onchange="renderProviders()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <option value="සියල්ල">දිස්ත්‍රික්කය: සියල්ල</option>
+                        <option value="කොළඹ">කොළඹ</option>
+                        <option value="ගම්පහ">ගම්පහ</option>
+                        <option value="මහනුවර">මහනුවර</option>
+                        <option value="ගාල්ල">ගාල්ල</option>
+                        <option value="කුරුණෑගල">කුරුණෑගල</option>
+                        <option value="කළුතර">කළුතර</option>
+                    </select>
+                    <select id="filter-category" onchange="renderProviders()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                        <option value="සියල්ල">සේවාව: සියල්ල</option>
+                        <option value="වැඩිහිටි රැකවරණය">වැඩිහිටි රැකවරණය</option>
+                        <option value="දේපල කළමනාකරණය">දේපල කළමනාකරණය</option>
+                        <option value="24/7 නේවාසික සේවය">24/7 නේවාසික සේවය</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Providers Grid -->
+            <div id="providers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white rounded-3xl border border-slate-200 mt-6">
+                <i class="fa-solid fa-magnifying-glass text-4xl text-slate-300 mb-3"></i>
+                <h3 class="text-lg font-bold text-slate-800">ගැලපෙන සේවා සපයන්නන් හමු නොවීය</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">වෙනත් දිස්ත්‍රික්කයක් හෝ සේවා වර්ගයක් තෝරා උත්සාහ කරන්න.</p>
+                <button onclick="resetFilters()" class="bg-brand-teal text-white px-5 py-2 rounded-xl text-sm font-bold">සියලුම දෙනා පෙන්වන්න</button>
+            </div>
+
+            <!-- Call to action Banner for Providers -->
+            <div class="mt-14 bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+                <div>
+                    <span class="inline-block bg-amber-400/20 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">සේවා සපයන්නන් සඳහා</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold">ඔබත් වැඩිහිටි රැකවරණය හෝ දේපල බලාගන්නා කෙනෙක්ද?</h3>
+                    <p class="text-slate-300 text-sm mt-1">දැන්ම සෙවණ Care හි ලියාපදිංචි වී විශ්වාසවන්ත රැකියා අවස්ථා ලබාගන්න.</p>
+                </div>
+                <button onclick="switchView('register')" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold px-6 py-3 rounded-xl text-sm shadow-lg transition-all active:scale-95">
+                    දැන්ම ලියාපදිංචි වන්න →
+                </button>
+            </div>
+        </section>
+        </div> <!-- END VIEW 1: MARKETPLACE -->
+
+        <!-- VIEW 2: REGISTER SERVICE PROVIDER -->
+        <div id="view-register" class="hidden py-12 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-900 to-slate-900 text-white px-6 sm:px-8 py-6">
+                    <div class="inline-flex items-center gap-2 bg-white/10 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-briefcase"></i> සේවා සපයන්නන් සඳහා
+                    </div>
+                    <h2 class="text-2xl font-extrabold">නව සේවාවක් ලියාපදිංචි කරන්න</h2>
+                    <p class="text-teal-100 text-sm mt-1">විදේශගත දරුවන්ගේ විශ්වාසය දිනාගෙන ඔබේ සේවාවන් සෙවණ Care හරහා ලබාදෙන්න.</p>
+                </div>
+
+                <form id="page-register-form" onsubmit="handlePageRegisterSubmit(event)" class="p-6 sm:p-8 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">සම්පූර්ණ නම *</label>
+                            <input id="p-reg-name" type="text" required placeholder="උදා: කමල් ගුණවර්ධන" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">සේවා වර්ගය *</label>
+                            <select id="p-reg-category" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                                <option value="වැඩිහිටි රැකවරණය">වැඩිහිටි රැකවරණය</option>
+                                <option value="දේපල කළමනාකරණය">දේපල කළමනාකරණය</option>
+                                <option value="24/7 නේවාසික සේවය">24/7 නේවාසික සේවය</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">දිස්ත්‍රික්කය *</label>
+                            <select id="p-reg-district" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                                <option value="කොළඹ">කොළඹ</option>
+                                <option value="ගම්පහ">ගම්පහ</option>
+                                <option value="මහනුවර">මහනුවර</option>
+                                <option value="ගාල්ල">ගාල්ල</option>
+                                <option value="කුරුණෑගල">කුරුණෑගල</option>
+                                <option value="කළුතර">කළුතර</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">පළපුරුද්ද (වසර) *</label>
+                            <input id="p-reg-exp" type="number" min="1" max="40" required placeholder="උදා: 5" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">බලාපොරොත්තු වන මාසික ගාස්තුව (රු.) *</label>
+                            <input id="p-reg-rate" type="number" min="10000" required placeholder="උදා: 65000" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">දුරකථන / WhatsApp අංකය *</label>
+                            <input id="p-reg-phone" type="tel" required placeholder="උදා: 077 123 4567" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">සේවාව පිළිබඳ කෙටි විස්තරයක් *</label>
+                        <textarea id="p-reg-desc" rows="3" required placeholder="ඔබ සපයන සේවාවන්, පළපුරුද්ද සහ ඔබ ගැන කෙටියෙන් සඳහන් කරන්න..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Registration Package Selection (Monetization Stream 2) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-2">ලියාපදිංචි පැකේජය තෝරන්න *</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-teal transition-colors has-[:checked]:border-brand-teal has-[:checked]:bg-teal-50/40">
+                                <input type="radio" name="reg-package" value="standard" checked class="mt-1 text-brand-teal focus:ring-brand-teal">
+                                <div>
+                                    <div class="font-bold text-slate-900 text-sm">සාමාන්‍ය දැන්වීම (Standard)</div>
+                                    <div class="text-lg font-extrabold text-brand-teal">රු. 500 <span class="text-xs font-normal text-slate-500">/ එක්වරක්</span></div>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">ලැයිස්තුවේ සාමාන්‍ය පරිදි පළවේ.</p>
+                                </div>
+                            </label>
+                            <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-amber-300 bg-amber-50/30 cursor-pointer hover:border-amber-500 transition-colors has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50">
+                                <input type="radio" name="reg-package" value="featured" class="mt-1 text-amber-600 focus:ring-amber-500">
+                                <div>
+                                    <div class="font-bold text-slate-900 text-sm flex items-center gap-1">
+                                        <i class="fa-solid fa-crown text-amber-500"></i> විශේෂ දැන්වීම (Featured)
+                                    </div>
+                                    <div class="text-lg font-extrabold text-amber-700">රු. 2,000 <span class="text-xs font-normal text-slate-500">/ මසකට</span></div>
+                                    <p class="text-[11px] text-slate-600 mt-0.5">ලැයිස්තුවේ ඉහළින්ම + රන්වන් ලාංඡනය.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                        <label class="flex items-center gap-2.5 text-xs text-slate-700 cursor-pointer">
+                            <input type="checkbox" checked required class="rounded text-brand-teal focus:ring-brand-teal">
+                            <span>මගේ ජාතික හැඳුනුම්පත (NIC), ග්‍රාම නිලධාරී සහතිකය සහ පොලිස් වාර්තාව ඉදිරිපත් කිරීමට මම එකඟ වෙමි.</span>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2 border-t border-slate-100">
+                        <p class="text-xs text-slate-500"><i class="fa-solid fa-shield-halved text-brand-teal mr-1"></i> ගෙවීම තහවුරු වූ වහාම ඔබේ දැන්වීම සජීවීව පළවේ.</p>
+                        <button type="submit" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-brand-teal hover:bg-teal-800 text-white text-sm font-bold shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <i class="fa-solid fa-credit-card"></i>
+                            <span>ගෙවීමට ඉදිරියට යන්න</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- VIEW 3: ADMIN & EARNINGS DASHBOARD (Platform Owner Panel) -->
+        <div id="view-admin" class="hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-lock"></i> වේදිකා හිමිකරුගේ පාලක පුවරුව (Admin Panel)
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">මගේ ආදායම සහ බැංකු ගිණුම</h2>
+                    <p class="text-slate-600 text-sm mt-1">ලැබුණු ගෙවීම්, ස්වයංක්‍රීය බැංකු මාරු කිරීම් (Auto-Payout) සහ ගෙවීම් ද්වාර මෙතැනින් කළමනාකරණය කරන්න.</p>
+                </div>
+                <button onclick="simulateWithdraw()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-bold text-sm shadow-lg flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    <span>ශේෂය බැංකු ගිණුමට මාරු කරන්න</span>
+                </button>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-500">මුළු ආදායම (Total Revenue)</span>
+                        <div class="w-9 h-9 rounded-xl bg-teal-50 text-brand-teal flex items-center justify-center"><i class="fa-solid fa-coins"></i></div>
+                    </div>
+                    <div id="admin-total-revenue" class="text-2xl font-extrabold text-slate-900">රු. 0</div>
+                    <div class="text-[11px] text-emerald-600 font-semibold mt-1"><i class="fa-solid fa-arrow-trend-up"></i> සියලුම ගෙවීම් ඇතුළත්ව</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-amber-200 shadow-sm ring-1 ring-amber-400/20">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-500">ලබාගත හැකි ශේෂය (Pending Payout)</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                    <div id="admin-pending-balance" class="text-2xl font-extrabold text-amber-700">රු. 0</div>
+                    <div class="text-[11px] text-slate-500 mt-1">මීළඟ ස්වයංක්‍රීය බැංකු මාරුවට සූදානම්</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-500">අංක ලබාගැනීම් (Total Unlocks)</span>
+                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-unlock"></i></div>
+                    </div>
+                    <div id="admin-total-unlocks" class="text-2xl font-extrabold text-slate-900">0</div>
+                    <div class="text-[11px] text-slate-500 mt-1">එක් අංකයකින් රු. 1,500</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold text-slate-500">ලියාපදිංචි සේවා සපයන්නන්</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <div id="admin-total-providers" class="text-2xl font-extrabold text-slate-900">0</div>
+                    <div class="text-[11px] text-slate-500 mt-1">සක්‍රීය දැන්වීම් ගණන</div>
+                </div>
+            </div>
+
+            <!-- Bank Setup & Payment Gateway Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <!-- Bank Account Form -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-100">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900">මගේ බැංකු ගිණුම් විස්තර (Payout Bank)</h3>
+                                <p class="text-xs text-slate-500">මුදල් ස්වයංක්‍රීයව බැර විය යුතු ඔබගේ ලංකාවේ බැංකු ගිණුම.</p>
+                            </div>
+                        </div>
+                        <span id="bank-saved-badge" class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
+                            <i class="fa-solid fa-circle-check"></i> සුරැකි ගිණුම සක්‍රීයයි
+                        </span>
+                    </div>
+
+                    <form id="bank-config-form" onsubmit="saveBankSettings(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">බැංකුව (Bank Name)</label>
+                                <select id="bank-name" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                                    <option value="HNB (Hatton National Bank)" selected>HNB (Hatton National Bank)</option>
+                                    <option value="Commercial Bank">Commercial Bank (කොමර්ෂල් බැංකුව)</option>
+                                    <option value="Bank of Ceylon (BOC)">Bank of Ceylon (ලංකා බැංකුව - BOC)</option>
+                                    <option value="Sampath Bank">Sampath Bank (සම්පත් බැංකුව)</option>
+                                    <option value="People's Bank">People's Bank (මහජන බැංකුව)</option>
+                                    <option value="Seylan Bank">Seylan Bank (සෙලාන් බැංකුව)</option>
+                                    <option value="NDB Bank">NDB Bank</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ශාඛාව (Branch)</label>
+                                <input id="bank-branch" type="text" required placeholder="උදා: ප්‍රධාන ශාඛාව / කොළඹ" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ගිණුම් අංකය (Account Number)</label>
+                                <input id="bank-acc-no" type="text" required placeholder="128020125100" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">ගිණුම් හිමියාගේ නම (Account Holder)</label>
+                                <input id="bank-holder" type="text" required placeholder="AMC Adikari" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex justify-end">
+                            <button type="submit" class="bg-brand-teal hover:bg-teal-800 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow flex items-center gap-2 transition-all">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                                <span>බැංකු විස්තර සුරකින්න</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Auto-Payout & Gateway Status -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Auto-Payout Card -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-bold text-slate-900 mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> ස්වයංක්‍රීය ගෙවීම් (Auto-Payout)
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-4">ලැබෙන මුදල් ස්වයංක්‍රීයව ඔබගේ බැංකු ගිණුමට මාරු කිරීමේ සැකසුම්.</p>
+
+                        <div class="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-200 mb-3">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800">Auto-Payout සක්‍රීය කරන්න</div>
+                                <div class="text-[11px] text-slate-500">බැංකු ගිණුමට සෘජුවම බැර වේ</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="auto-payout-toggle" type="checkbox" onchange="savePayoutPreferences()" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-600">කාලසීමාව:</span>
+                            <select id="auto-payout-freq" onchange="savePayoutPreferences()" class="px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold focus:outline-none focus:ring-2 focus:ring-brand-teal">
+                                <option value="weekly">සතිපතා (සෑම සිකුරාදා දිනකම)</option>
+                                <option value="monthly">මාසිකව (සෑම මසකම 1 වනදා)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Payment Gateway Simulation -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-plug-circle-check text-brand-teal"></i> ගෙවීම් ද්වාර (Payment Gateways)
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 rounded-xl border border-emerald-200 bg-emerald-50/40">
+                                <div>
+                                    <div class="text-xs font-extrabold text-slate-900">PayHere (ශ්‍රී ලංකා කාඩ්පත් & QR)</div>
+                                    <div class="text-[11px] text-slate-500 font-mono">Merchant ID: #1224891</div>
+                                </div>
+                                <span class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">සක්‍රීයයි</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50">
+                                <div>
+                                    <div class="text-xs font-extrabold text-slate-900">Stripe (විදේශීය කාඩ්පත් USD/GBP)</div>
+                                    <div class="text-[11px] text-slate-500 font-mono">API: pk_live_•••••8a2c</div>
+                                </div>
+                                <span class="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">සක්‍රීයයි</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Transaction Ledger -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">ගනුදෙනු වාර්තාව (Live Transaction Ledger)</h3>
+                        <p class="text-xs text-slate-500">වෙබ් අඩවිය හරහා ලැබුණු සියලුම ගෙවීම් සහ බැංකු මාරු කිරීම්.</p>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full border border-slate-200">
+                        <i class="fa-solid fa-rotate mr-1"></i> Firebase හරහා සජීවීව යාවත්කාලීන වේ
+                    </span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                                <th class="py-3 px-4 font-bold">දිනය සහ වේලාව</th>
+                                <th class="py-3 px-4 font-bold">ගනුදෙනු වර්ගය</th>
+                                <th class="py-3 px-4 font-bold">ගෙවූ පුද්ගලයා / විස්තරය</th>
+                                <th class="py-3 px-4 font-bold">ගෙවීම් ක්‍රමය</th>
+                                <th class="py-3 px-4 font-bold text-right">මුදල (LKR)</th>
+                                <th class="py-3 px-4 font-bold text-center">තත්ත්වය</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-ledger-body" class="divide-y divide-slate-100">
+                            <!-- Rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div> <!-- END VIEW 3: ADMIN -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-12 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-2.5 text-white mb-3">
+                        <div class="w-9 h-9 rounded-lg bg-brand-teal flex items-center justify-center">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </div>
+                        <span class="text-xl font-bold">සෙවණ <span class="text-teal-400">Care</span></span>
+                    </div>
+                    <p class="text-sm leading-relaxed">ලංකාවේ ඔබේ ආදරණීය දෙමාපියන් සහ දේපල වෙනුවෙන් විශ්වාසවන්තම රැකවරණ සේවා වේදිකාව.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3">ඉක්මන් සබැඳි</h4>
+                    <ul class="space-y-2 text-sm">
+                        <li><button onclick="switchView('marketplace')" class="hover:text-white transition-colors">මුල් පිටුව</button></li>
+                        <li><button onclick="switchView('register')" class="hover:text-white transition-colors">සේවා සපයන්නෙකු ලෙස එක්වන්න</button></li>
+                        <li><button onclick="switchView('admin')" class="hover:text-white transition-colors">මගේ ආදායම සහ බැංකු ගිණුම</button></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3">සහාය සේවාව (24/7)</h4>
+                    <p class="text-sm flex items-center gap-2 mb-2"><i data-lucide="phone" class="w-4 h-4 text-teal-400"></i> +94 11 234 5678 (Sri Lanka Support)</p>
+                    <p class="text-sm flex items-center gap-2 mb-2"><i data-lucide="mail" class="w-4 h-4 text-teal-400"></i> support@sewanacare.lk</p>
+                    <p class="text-xs text-slate-500 mt-3">මෙය ව්‍යාපාරික අදහස පරීක්ෂා කිරීම සඳහා නිර්මාණය කළ Demo ආකෘතියකි.</p>
+                </div>
+            </div>
+            <div class="pt-6 border-t border-slate-800 text-center text-xs text-slate-500">
+                &copy; 2026 සෙවණ Care (Sewana Care). සියලුම හිමිකම් ඇවිරිණි.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Unlock Contact & Payment Modal -->
+    <div id="unlock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-brand-teal text-white px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="font-bold text-lg">සම්බන්ධතා අංකය ලබාගන්න</h3>
+                </div>
+                <button onclick="closeUnlockModal()" class="text-teal-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6" id="unlock-modal-content">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Provider Modal -->
+    <div id="register-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden my-8 animate-fade-in">
+            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-teal-400"></i>
+                    <h3 class="font-bold text-lg">නව සේවාවක් ලියාපදිංචි කරන්න</h3>
+                </div>
+                <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="register-form" onsubmit="handleRegisterSubmit(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">සම්පූර්ණ නම *</label>
+                        <input id="reg-name" type="text" required placeholder="උදා: කමල් ගුණවර්ධන" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">සේවා වර්ගය *</label>
+                        <select id="reg-category" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                            <option value="වැඩිහිටි රැකවරණය">වැඩිහිටි රැකවරණය</option>
+                            <option value="දේපල කළමනාකරණය">දේපල කළමනාකරණය</option>
+                            <option value="24/7 නේවාසික සේවය">24/7 නේවාසික සේවය</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">දිස්ත්‍රික්කය *</label>
+                        <select id="reg-district" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                            <option value="කොළඹ">කොළඹ</option>
+                            <option value="ගම්පහ">ගම්පහ</option>
+                            <option value="මහනුවර">මහනුවර</option>
+                            <option value="ගාල්ල">ගාල්ල</option>
+                            <option value="කුරුණෑගල">කුරුණෑගල</option>
+                            <option value="කළුතර">කළුතර</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">පළපුරුද්ද (වසර) *</label>
+                        <input id="reg-exp" type="number" min="1" max="40" required placeholder="උදා: 5" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">බලාපොරොත්තු වන මාසික ගාස්තුව (රු.) *</label>
+                        <input id="reg-rate" type="number" min="10000" required placeholder="උදා: 65000" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">දුරකථන අංකය *</label>
+                        <input id="reg-phone" type="tel" required placeholder="උදා: 077 123 4567" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">සේවාව පිළිබඳ කෙටි විස්තරයක් *</label>
+                    <textarea id="reg-desc" rows="2" required placeholder="ඔබ සපයන සේවාවන් ගැන කෙටියෙන් සඳහන් කරන්න..." class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-teal focus:outline-none"></textarea>
+                </div>
+
+                <!-- Verification Checkboxes -->
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" checked required class="rounded text-brand-teal focus:ring-brand-teal">
+                        <span>මගේ ජාතික හැඳුනුම්පත (NIC) සහ පොලිස් වාර්තාව ඉදිරිපත් කිරීමට සූදානම්.</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200 cursor-pointer">
+                        <input id="reg-featured" type="checkbox" class="rounded text-amber-600 focus:ring-amber-500">
+                        <span>විශේෂ දැන්වීමක් ලෙස ඉහළින් පෙන්වන්න (Featured Listing - රු. 2,000/මසකට)</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeRegisterModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">අවලංගු කරන්න</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-teal hover:bg-teal-800 text-white text-sm font-bold shadow">ලියාපදිංචි කරන්න</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Unlocked Contacts Drawer / Modal -->
+    <div id="unlocked-drawer" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-teal-900 text-white px-5 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="unlock" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="font-bold">ඔබ ලබාගත් දුරකථන අංක</h3>
+                </div>
+                <button onclick="closeUnlockedDrawer()" class="text-teal-200 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="unlocked-list-container" class="p-5 max-h-96 overflow-y-auto space-y-3">
+                <!-- Unlocked items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Status / User Profile Modal -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-slate-900 text-white px-5 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-teal-400"></i>
+                    <h3 class="font-bold">පරිශීලක ගිණුම</h3>
+                </div>
+                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                    <div class="text-slate-500 font-semibold mb-1">සම්බන්ධිත පරිශීලක හැඳුනුම්පත (User ID):</div>
+                    <div id="auth-modal-uid" class="font-mono font-bold text-slate-800 break-all">සම්බන්ධ වෙමින්...</div>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                    <span>සජීවී Firebase දත්ත ගබඩාව සමඟ ආරක්ෂිතව සම්බන්ධ වී ඇත.</span>
+                </div>
+                <button onclick="closeAuthModal()" class="w-full bg-brand-teal hover:bg-teal-800 text-white py-2.5 rounded-xl font-bold text-sm">වසන්න</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Environment Variables
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sewana-care-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Sample Initial Providers Data
+        const defaultProviders = [
+            {
+                id: "prov-1",
+                name: "කමලා පෙරේරා",
+                initials: "කපෙ",
+                avatarBg: "bg-teal-700",
+                category: "වැඩිහිටි රැකවරණය",
+                district: "කොළඹ",
+                experience: 8,
+                rateLKR: 75000,
+                rateUSD: 250,
+                rating: 4.9,
+                reviews: 34,
+                featured: true,
+                verified: true,
+                phone: "077 458 9210",
+                description: "වයස්ගත දෙමාපියන් බලාගැනීම, බෙහෙත් වේලාවට දීම, වෛද්‍ය සායන වෙත රැගෙන යාම සහ රෝගී සත්කාර පිළිබඳ පළපුරුදු හෙද සේවිකාවකි."
+            },
+            {
+                id: "prov-2",
+                name: "සුනිල් බණ්ඩාර",
+                initials: "සුබ",
+                avatarBg: "bg-amber-600",
+                category: "දේපල කළමනාකරණය",
+                district: "මහනුවර",
+                experience: 10,
+                rateLKR: 45000,
+                rateUSD: 150,
+                rating: 4.8,
+                reviews: 28,
+                featured: true,
+                verified: true,
+                phone: "071 892 3411",
+                description: "වත්ත පිටිය නඩත්තුව, කුලී එකතු කිරීම, විදුලි/ජල බිල්පත් ගෙවීම සහ මාසිකව ඔබට වීඩියෝ යාවත්කාලීන (Video Updates) ලබාදීම."
+            },
+            {
+                id: "prov-3",
+                name: "නිමාලි රත්නායක",
+                initials: "නිර",
+                avatarBg: "bg-emerald-700",
+                category: "24/7 නේවාසික සේවය",
+                district: "ගම්පහ",
+                experience: 6,
+                rateLKR: 85000,
+                rateUSD: 285,
+                rating: 5.0,
+                reviews: 19,
+                featured: false,
+                verified: true,
+                phone: "076 231 5590",
+                description: "නිවසේ නැවතී සිට දෙමාපියන්ගේ සියලු කටයුතු (ආහාර පිසීම, පිරිසිදු කිරීම, බෙහෙත්) විශ්වාසවන්තව ඉටු කර දෙයි."
+            },
+            {
+                id: "prov-4",
+                name: "රුවන් සිල්වා",
+                initials: "රුසි",
+                avatarBg: "bg-slate-700",
+                category: "දේපල කළමනාකරණය",
+                district: "ගාල්ල",
+                experience: 7,
+                rateLKR: 40000,
+                rateUSD: 135,
+                rating: 4.7,
+                reviews: 15,
+                featured: false,
+                verified: true,
+                phone: "077 908 1122",
+                description: "දකුණු පළාතේ නිවාස, විලා සහ පොල්/කුරුඳු ඉඩම් ආරක්ෂිතව බලාගැනීම සහ නඩත්තු කටයුතු සිදු කිරීම."
+            },
+            {
+                id: "prov-5",
+                name: "චන්ද්‍රා ජයසිංහ",
+                initials: "චජ",
+                avatarBg: "bg-cyan-700",
+                category: "වැඩිහිටි රැකවරණය",
+                district: "කුරුණෑගල",
+                experience: 12,
+                rateLKR: 65000,
+                rateUSD: 215,
+                rating: 4.9,
+                reviews: 41,
+                featured: false,
+                verified: true,
+                phone: "070 334 7812",
+                description: "දිවා කාලයේ පමණක් වැඩිහිටි රැකවරණය සහ සාමාන්‍ය නිවසේ වැඩ කටයුතු. ග්‍රාම නිලධාරී සහ පොලිස් වාර්තා සහිතයි."
+            },
+            {
+                id: "prov-6",
+                name: "අමිල ප්‍රනාන්දු",
+                initials: "අප්‍ර",
+                avatarBg: "bg-teal-800",
+                category: "24/7 නේවාසික සේවය",
+                district: "කළුතර",
+                experience: 5,
+                rateLKR: 78000,
+                rateUSD: 260,
+                rating: 4.8,
+                reviews: 12,
+                featured: false,
+                verified: true,
+                phone: "078 551 0094",
+                description: "වයස්ගත පියවරුන් බලාගැනීම, ව්‍යායාම සඳහා සහය වීම සහ රියදුරු සේවාවන් (වෛද්‍ය සායන සඳහා) ලබාදීම."
+            }
+        ];
+
+        // Default Bank Settings (Strictly preserving Owner's HNB Account)
+        const defaultBankSettings = {
+            bankName: "HNB (Hatton National Bank)",
+            branch: "Hatton National Bank",
+            accNo: "128020125100",
+            holder: "AMC Adikari",
+            autoPayout: true,
+            payoutFreq: "weekly"
+        };
+
+        // Default Sample Transactions
+        const defaultTransactions = [
+            {
+                id: "TXN-1003",
+                date: "2026-12-23 19:45",
+                type: "අංක ලබාගැනීමේ ගාස්තුව",
+                payer: "ප්‍රදීප් සිල්වා (ඕස්ට්‍රේලියාව) → කමලා පෙරේරා",
+                method: "Credit/Debit Card (Stripe)",
+                amount: 1500,
+                status: "බැංකු ගිණුමට බැර විය",
+                timestamp: Date.now() - 3600000
+            },
+            {
+                id: "TXN-1002",
+                date: "2026-12-23 14:20",
+                type: "ලියාපදිංචි ගාස්තුව (Featured)",
+                payer: "සුනිල් බණ්ඩාර (මහනුවර)",
+                method: "PayHere / LankaQR",
+                amount: 2000,
+                status: "බැංකු ගිණුමට බැර විය",
+                timestamp: Date.now() - 7200000
+            },
+            {
+                id: "TXN-1001",
+                date: "2026-12-22 10:15",
+                type: "ලියාපදිංචි ගාස්තුව (Standard)",
+                payer: "රුවන් සිල්වා (ගාල්ල)",
+                method: "Direct Bank Deposit",
+                amount: 500,
+                status: "බැංකු ගිණුමට බැර විය",
+                timestamp: Date.now() - 86400000
+            }
+        ];
+
+        // In-Memory State (Synced with Firestore)
+        let providers = [...defaultProviders];
+        let unlockedIds = [];
+        let bankSettings = { ...defaultBankSettings };
+        let transactions = [...defaultTransactions];
+        let pendingRegistrationData = null;
+
+        // Initialize Firebase Auth & Real-time Firestore Listeners
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                console.warn("Firebase config not found. Running in local fallback mode.");
+                updateAuthUI("දේශීය ප්‍රකාරය (Local)");
+                renderProviders();
+                updateRevenueDisplays();
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateAuthUI("සම්බන්ධයි", user.uid);
+                        await seedInitialDataIfEmpty();
+                        setupRealtimeListeners();
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+                updateAuthUI("සම්බන්ධ විය නොහැක");
+            }
+        }
+
+        function updateAuthUI(label, uid = "") {
+            const textEl = document.getElementById('auth-status-text');
+            if (textEl) textEl.textContent = label;
+            const uidEl = document.getElementById('auth-modal-uid');
+            if (uidEl) uidEl.textContent = uid || label;
+        }
+
+        // Seed Firestore collections if empty (RULE 1: Strict Paths)
+        async function seedInitialDataIfEmpty() {
+            if (!currentUser || !db) return;
+
+            try {
+                const providersCol = collection(db, 'artifacts', appId, 'public', 'data', 'providers');
+                const provSnap = await getDocs(providersCol);
+                if (provSnap.empty) {
+                    for (const p of defaultProviders) {
+                        await setDoc(doc(providersCol, p.id), p);
+                    }
+                }
+
+                const txnCol = collection(db, 'artifacts', appId, 'public', 'data', 'transactions');
+                const txnSnap = await getDocs(txnCol);
+                if (txnSnap.empty) {
+                    for (const t of defaultTransactions) {
+                        await setDoc(doc(txnCol, t.id), t);
+                    }
+                }
+
+                const bankDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'bank');
+                await setDoc(bankDocRef, defaultBankSettings, { merge: true });
+            } catch (err) {
+                console.error("Error seeding initial data:", err);
+            }
+        }
+
+        // Real-time Listeners (RULE 1 & RULE 2: No complex queries, filter/sort in JS)
+        function setupRealtimeListeners() {
+            if (!currentUser || !db) return;
+
+            // 1. Providers Listener
+            const providersCol = collection(db, 'artifacts', appId, 'public', 'data', 'providers');
+            onSnapshot(providersCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach(docSnap => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                if (items.length > 0) {
+                    providers = items;
+                }
+                renderProviders();
+                updateRevenueDisplays();
+            }, (error) => {
+                console.error("Providers snapshot error:", error);
+            });
+
+            // 2. Transactions Listener
+            const txnCol = collection(db, 'artifacts', appId, 'public', 'data', 'transactions');
+            onSnapshot(txnCol, (snapshot) => {
+                const items = [];
+                snapshot.forEach(docSnap => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                // Sort newest first in JS memory
+                items.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                if (items.length > 0) {
+                    transactions = items;
+                }
+                updateRevenueDisplays();
+                if (!document.getElementById('view-admin').classList.contains('hidden')) {
+                    renderAdminDashboard();
+                }
+            }, (error) => {
+                console.error("Transactions snapshot error:", error);
+            });
+
+            // 3. Bank Settings Listener
+            const bankDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'bank');
+            onSnapshot(bankDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    bankSettings = { ...defaultBankSettings, ...docSnap.data() };
+                    updateRevenueDisplays();
+                }
+            }, (error) => {
+                console.error("Bank settings snapshot error:", error);
+            });
+
+            // 4. Private User Unlocked Contacts Listener
+            const unlockedCol = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'unlocked');
+            onSnapshot(unlockedCol, (snapshot) => {
+                const ids = [];
+                snapshot.forEach(docSnap => ids.push(docSnap.id));
+                unlockedIds = ids;
+                renderProviders();
+                updateRevenueDisplays();
+            }, (error) => {
+                console.error("Unlocked contacts snapshot error:", error);
+            });
+        }
+
+        function getTotalRevenue() {
+            return transactions
+                .filter(t => t.amount > 0)
+                .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        }
+
+        function getPendingBalance() {
+            return transactions
+                .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+        }
+
+        function maskPhone(phone) {
+            return phone ? phone.substring(0, 4) + "XXX XXXX" : "07X XXX XXXX";
+        }
+
+        function updateRevenueDisplays() {
+            const totalRev = getTotalRevenue();
+            const pendingBal = Math.max(0, getPendingBalance());
+            const topDisplay = document.getElementById('owner-revenue-display');
+            if (topDisplay) topDisplay.textContent = `රු. ${totalRev.toLocaleString()}`;
+
+            const bankBadge = document.getElementById('top-bank-badge');
+            if (bankBadge) {
+                bankBadge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 mr-1"></i> ${bankSettings.bankName} (...${String(bankSettings.accNo).slice(-4)})`;
+            }
+
+            const unlockBadge = document.getElementById('unlocked-count-badge');
+            if (unlockBadge) unlockBadge.textContent = unlockedIds.length;
+
+            const adminRev = document.getElementById('admin-total-revenue');
+            if (adminRev) adminRev.textContent = `රු. ${totalRev.toLocaleString()}`;
+            const adminPending = document.getElementById('admin-pending-balance');
+            if (adminPending) adminPending.textContent = `රු. ${pendingBal.toLocaleString()}`;
+            const adminUnlocks = document.getElementById('admin-total-unlocks');
+            if (adminUnlocks) adminUnlocks.textContent = transactions.filter(t => String(t.type).includes('අංක')).length;
+            const adminProviders = document.getElementById('admin-total-providers');
+            if (adminProviders) adminProviders.textContent = providers.length;
+        }
+
+        function switchView(viewName) {
+            const views = ['marketplace', 'register', 'admin'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== viewName);
+
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (navBtn) {
+                    navBtn.className = v === viewName
+                        ? "nav-tab px-4 py-2 rounded-xl text-sm font-bold transition-all bg-white text-brand-teal shadow-sm"
+                        : "nav-tab px-4 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+                }
+            });
+
+            if (viewName === 'admin') {
+                renderAdminDashboard();
+            } else if (viewName === 'marketplace') {
+                renderProviders();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderAdminDashboard() {
+            updateRevenueDisplays();
+
+            document.getElementById('bank-name').value = bankSettings.bankName;
+            document.getElementById('bank-branch').value = bankSettings.branch;
+            document.getElementById('bank-acc-no').value = bankSettings.accNo;
+            document.getElementById('bank-holder').value = bankSettings.holder;
+            document.getElementById('auto-payout-toggle').checked = bankSettings.autoPayout;
+            document.getElementById('auto-payout-freq').value = bankSettings.payoutFreq;
+
+            const tbody = document.getElementById('transaction-ledger-body');
+            tbody.innerHTML = transactions.map(t => {
+                const isWithdraw = Number(t.amount) < 0;
+                const amountClass = isWithdraw ? 'text-rose-600' : 'text-emerald-700';
+                const statusBadge = isWithdraw
+                    ? `<span class="bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold">${t.status}</span>`
+                    : `<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[11px] font-bold"><i class="fa-solid fa-check mr-1"></i>${t.status}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3.5 px-4 text-xs text-slate-500 font-mono whitespace-nowrap">${t.date}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800 text-xs">${t.type}</td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs">${t.payer}</td>
+                        <td class="py-3.5 px-4 text-slate-500 text-xs">${t.method}</td>
+                        <td class="py-3.5 px-4 text-right font-extrabold ${amountClass} whitespace-nowrap">${isWithdraw ? '-' : '+'} රු. ${Math.abs(Number(t.amount)).toLocaleString()}</td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function saveBankSettings(e) {
+            e.preventDefault();
+            const updated = {
+                ...bankSettings,
+                bankName: document.getElementById('bank-name').value,
+                branch: document.getElementById('bank-branch').value.trim(),
+                accNo: document.getElementById('bank-acc-no').value.trim(),
+                holder: document.getElementById('bank-holder').value.trim()
+            };
+            bankSettings = updated;
+
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'bank'), updated, { merge: true });
+                } catch (err) {
+                    console.error("Error saving bank settings:", err);
+                }
+            }
+            updateRevenueDisplays();
+            showToast("බැංකු විස්තර සුරකින ලදී!", `ඔබගේ ${bankSettings.bankName} (...${String(bankSettings.accNo).slice(-4)}) ගිණුම සාර්ථකව සම්බන්ධ කරන ලදී.`);
+        }
+
+        async function savePayoutPreferences() {
+            bankSettings.autoPayout = document.getElementById('auto-payout-toggle').checked;
+            bankSettings.payoutFreq = document.getElementById('auto-payout-freq').value;
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'bank'), {
+                        autoPayout: bankSettings.autoPayout,
+                        payoutFreq: bankSettings.payoutFreq
+                    }, { merge: true });
+                } catch (err) {
+                    console.error("Error saving payout preferences:", err);
+                }
+            }
+            showToast("සැකසුම් යාවත්කාලීනයි", bankSettings.autoPayout ? "ස්වයංක්‍රීය බැංකු මාරු කිරීම සක්‍රීය කරන ලදී." : "ස්වයංක්‍රීය බැංකු මාරු කිරීම අක්‍රීය කරන ලදී.");
+        }
+
+        async function logTransaction(type, payer, method, amount) {
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 5);
+            const newTxn = {
+                id: "TXN-" + Math.floor(1000 + Math.random() * 9000),
+                date: dateStr,
+                type,
+                payer,
+                method,
+                amount: Number(amount),
+                status: amount < 0 ? "මාරු කරන ලදී" : "බැංකු ගිණුමට බැර විය",
+                timestamp: Date.now()
+            };
+
+            transactions.unshift(newTxn);
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'transactions', newTxn.id), newTxn);
+                } catch (err) {
+                    console.error("Error logging transaction:", err);
+                }
+            }
+            updateRevenueDisplays();
+        }
+
+        async function simulateWithdraw() {
+            const amountToTransfer = Math.max(0, getPendingBalance());
+            if (amountToTransfer <= 0) {
+                showToast("ශේෂය ප්‍රමාණවත් නැත", "බැංකු ගිණුමට මාරු කිරීමට දැනට ශේෂයක් නොමැත.", "info");
+                return;
+            }
+            await logTransaction(
+                "බැංකු මුදල් ලබාගැනීම (Payout)",
+                `${bankSettings.bankName} (...${String(bankSettings.accNo).slice(-4)})`,
+                "SLIPS / CEFTS Direct Transfer",
+                -amountToTransfer
+            );
+            renderAdminDashboard();
+            showToast(
+                "මුදල් මාරු කිරීම සාර්ථකයි!",
+                `රු. ${amountToTransfer.toLocaleString()} ක මුදල ඔබගේ ${bankSettings.bankName} ගිණුමට සාර්ථකව මාරු කරන ලදී.`
+            );
+        }
+
+        function handlePageRegisterSubmit(e) {
+            e.preventDefault();
+            const pkg = document.querySelector('input[name="reg-package"]:checked').value;
+            const fee = pkg === 'featured' ? 2000 : 500;
+            const name = document.getElementById('p-reg-name').value.trim();
+
+            pendingRegistrationData = {
+                id: "prov-" + Date.now(),
+                name,
+                initials: name.split(' ').map(n => n[0]).join('').substring(0, 2) || 'සේ',
+                avatarBg: pkg === 'featured' ? 'bg-amber-600' : 'bg-brand-teal',
+                category: document.getElementById('p-reg-category').value,
+                district: document.getElementById('p-reg-district').value,
+                experience: parseInt(document.getElementById('p-reg-exp').value, 10) || 1,
+                rateLKR: parseInt(document.getElementById('p-reg-rate').value, 10) || 50000,
+                rateUSD: Math.round((parseInt(document.getElementById('p-reg-rate').value, 10) || 50000) / 300),
+                rating: 5.0,
+                reviews: 1,
+                featured: pkg === 'featured',
+                verified: true,
+                phone: document.getElementById('p-reg-phone').value.trim(),
+                description: document.getElementById('p-reg-desc').value.trim(),
+                fee,
+                pkgLabel: pkg === 'featured' ? 'Featured' : 'Standard'
+            };
+
+            openPaymentModal('register', pendingRegistrationData);
+        }
+
+        function showToast(title, message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgColor = type === "success" ? "bg-teal-900 border-teal-700" : "bg-slate-900 border-slate-700";
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-xl border flex items-start gap-3 animate-fade-in`;
+            toast.innerHTML = `
+                <div class="mt-0.5 text-amber-400">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">${title}</h4>
+                    <p class="text-xs text-teal-100 mt-0.5">${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function renderProviders() {
+            const grid = document.getElementById('providers-grid');
+            const emptyState = document.getElementById('empty-state');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const districtFilter = document.getElementById('filter-district').value;
+            const categoryFilter = document.getElementById('filter-category').value;
+
+            const filtered = providers
+                .filter(p => {
+                    const matchDistrict = districtFilter === "සියල්ල" || p.district === districtFilter;
+                    const matchCategory = categoryFilter === "සියල්ල" || p.category === categoryFilter;
+                    const matchSearch = !searchQuery ||
+                        String(p.name).toLowerCase().includes(searchQuery) ||
+                        String(p.description).toLowerCase().includes(searchQuery) ||
+                        String(p.district).toLowerCase().includes(searchQuery);
+                    return matchDistrict && matchCategory && matchSearch;
+                })
+                .sort((a, b) => (b.featured === a.featured ? 0 : b.featured ? 1 : -1));
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(p => {
+                const isUnlocked = unlockedIds.includes(String(p.id));
+                const card = document.createElement('div');
+                card.className = `bg-white rounded-2xl border ${p.featured ? 'border-amber-400 shadow-md ring-1 ring-amber-400/30' : 'border-slate-200 shadow-sm'} overflow-hidden flex flex-col hover:shadow-lg transition-all animate-fade-in`;
+
+                card.innerHTML = `
+                    <div class="p-5 flex-grow">
+                        <div class="flex justify-between items-start gap-2 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-full ${p.avatarBg || 'bg-brand-teal'} text-white font-bold flex items-center justify-center text-base shrink-0 shadow-sm">
+                                    ${p.initials}
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-lg leading-tight">${p.name}</h3>
+                                    <div class="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-teal"></i>
+                                        <span>${p.district}</span>
+                                        <span class="mx-1">•</span>
+                                        <span>වසර ${p.experience} පළපුරුද්ද</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 bg-amber-50 text-amber-700 px-2 py-1 rounded-lg text-xs font-bold shrink-0">
+                                <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                                <span>${p.rating}</span>
+                                <span class="text-slate-400 font-normal">(${p.reviews})</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            <span class="inline-flex items-center gap-1 bg-teal-50 text-brand-teal border border-teal-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                ${p.category}
+                            </span>
+                            ${p.verified ? `
+                            <span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                                <i data-lucide="badge-check" class="w-3 h-3"></i>
+                                තහවුරු කළ සාමාජික (NIC / පොලිස්)
+                            </span>` : ''}
+                            ${p.featured ? `
+                            <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                                <i data-lucide="crown" class="w-3 h-3"></i>
+                                විශේෂ දැන්වීම (Featured)
+                            </span>` : ''}
+                        </div>
+
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4 line-clamp-3">
+                            ${p.description}
+                        </p>
+
+                        <div class="bg-slate-50 rounded-xl p-3 flex justify-between items-center border border-slate-100">
+                            <div>
+                                <div class="text-[11px] text-slate-500 font-medium">මාසික ගාස්තුව (ඇස්තමේන්තු)</div>
+                                <div class="text-base font-extrabold text-slate-900">රු. ${Number(p.rateLKR).toLocaleString()} <span class="text-xs font-normal text-slate-500">(~$${p.rateUSD})</span></div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[11px] text-slate-500 font-medium">දුරකථන අංකය</div>
+                                <div class="text-sm font-bold ${isUnlocked ? 'text-emerald-700' : 'text-slate-400 tracking-wider'}">
+                                    ${isUnlocked ? p.phone : maskPhone(p.phone)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100">
+                        ${isUnlocked ? `
+                            <div class="flex gap-2">
+                                <a href="tel:${String(p.phone).replace(/\s/g, '')}" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                                    <span>අමතන්න</span>
+                                </a>
+                                <a href="https://wa.me/94${String(p.phone).replace(/^0/, '').replace(/\s/g, '')}" target="_blank" class="flex-1 bg-brand-teal hover:bg-teal-800 text-white py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                                    <span>WhatsApp</span>
+                                </a>
+                            </div>
+                        ` : `
+                            <button onclick="openUnlockModal('${p.id}')" class="w-full bg-brand-teal hover:bg-teal-800 text-white py-2.5 px-4 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-all active:scale-95">
+                                <i data-lucide="lock" class="w-4 h-4 text-amber-300"></i>
+                                <span>සම්බන්ධ කරගන්න / අංකය ලබාගන්න</span>
+                            </button>
+                        `}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function applyHeroSearch() {
+            const dist = document.getElementById('hero-district').value;
+            const cat = document.getElementById('hero-category').value;
+            document.getElementById('filter-district').value = dist;
+            document.getElementById('filter-category').value = cat;
+            renderProviders();
+            document.getElementById('directory').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('filter-district').value = 'සියල්ල';
+            document.getElementById('filter-category').value = 'සියල්ල';
+            renderProviders();
+        }
+
+        function openUnlockModal(providerId) {
+            const p = providers.find(item => String(item.id) === String(providerId));
+            if (!p) return;
+            openPaymentModal('unlock', p);
+        }
+
+        function openPaymentModal(mode, data) {
+            const modal = document.getElementById('unlock-modal');
+            const content = document.getElementById('unlock-modal-content');
+
+            const isUnlock = mode === 'unlock';
+            const fee = isUnlock ? 1500 : data.fee;
+            const titleText = isUnlock ? `${data.name} ගේ දුරකථන අංකය ලබාගැනීම` : `සේවා ලියාපදිංචි ගාස්තුව (${data.pkgLabel})`;
+            const subText = isUnlock ? `${data.category} • ${data.district}` : `${data.name} • ${data.category}`;
+
+            content.innerHTML = `
+                <div class="flex items-center justify-between bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-sm">${titleText}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">${subText}</p>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">ගෙවිය යුතු මුදල</div>
+                        <div class="text-xl font-extrabold text-brand-teal">රු. ${Number(fee).toLocaleString()}</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-xs font-bold text-slate-700 mb-2">ගෙවීම් ක්‍රමය තෝරන්න:</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border-2 border-slate-200 cursor-pointer has-[:checked]:border-brand-teal has-[:checked]:bg-teal-50/40">
+                            <input type="radio" name="pay-method" value="Credit/Debit Card (PayHere / Stripe)" checked class="text-brand-teal focus:ring-brand-teal">
+                            <i class="fa-regular fa-credit-card text-brand-teal text-lg w-5"></i>
+                            <div class="flex-grow">
+                                <div class="text-xs font-bold text-slate-900">Credit / Debit Card (PayHere / Stripe)</div>
+                                <div class="text-[10px] text-slate-500">Visa, MasterCard, AMEX - එවේලේම තහවුරු වේ</div>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl border-2 border-slate-200 cursor-pointer has-[:checked]:border-brand-teal has-[:checked]:bg-teal-50/40">
+                            <input type="radio" name="pay-method" value="Direct Bank Deposit" class="mt-1 text-brand-teal focus:ring-brand-teal">
+                            <i class="fa-solid fa-building-columns text-slate-700 text-lg w-5 mt-0.5"></i>
+                            <div class="flex-grow">
+                                <div class="text-xs font-bold text-slate-900">සෘජු බැංකු තැන්පතුව (Direct Bank Deposit)</div>
+                                <div class="mt-1.5 bg-white p-2.5 rounded-lg border border-slate-200 text-xs space-y-1">
+                                    <div><span class="text-slate-500">බැංකුව:</span> <strong class="text-slate-900">${bankSettings.bankName}</strong></div>
+                                    <div><span class="text-slate-500">නම:</span> <strong class="text-slate-900">${bankSettings.holder}</strong></div>
+                                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                                        <div><span class="text-slate-500">ගිණුම් අංකය:</span> <strong class="font-mono text-brand-teal text-sm">${bankSettings.accNo}</strong></div>
+                                        <button type="button" onclick="copyBankAccount('${bankSettings.accNo}')" class="bg-teal-50 hover:bg-teal-100 text-brand-teal border border-teal-200 px-2 py-0.5 rounded text-[10px] font-bold transition-colors">
+                                            <i class="fa-regular fa-copy mr-1"></i>පිටපත් කරන්න
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button onclick="processUnifiedPayment('${mode}', '${isUnlock ? data.id : ''}')" class="w-full bg-brand-teal hover:bg-teal-800 text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <span>ගෙවීම තහවුරු කරන්න (රු. ${Number(fee).toLocaleString()})</span>
+                </button>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function copyBankAccount(accNo) {
+            const tempInput = document.createElement('input');
+            tempInput.value = accNo;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast("ගිණුම් අංකය පිටපත් කරන ලදී!", `${accNo} (HNB - AMC Adikari)`);
+            } catch (err) {
+                showToast("දෝෂයක්", "කරුණාකර ගිණුම් අංකය අතින් පිටපත් කරගන්න.", "info");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        async function processUnifiedPayment(mode, providerId) {
+            const methodEl = document.querySelector('input[name="pay-method"]:checked');
+            const method = methodEl ? methodEl.value : "Credit/Debit Card";
+
+            if (mode === 'unlock') {
+                const p = providers.find(item => String(item.id) === String(providerId));
+                if (!p) return;
+
+                if (!unlockedIds.includes(String(providerId))) {
+                    unlockedIds.push(String(providerId));
+                }
+                if (db && currentUser) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'unlocked', String(providerId)), {
+                            unlockedAt: Date.now(),
+                            providerName: p.name
+                        });
+                    } catch (err) {
+                        console.error("Error saving unlocked contact:", err);
+                    }
+                }
+                await logTransaction("අංක ලබාගැනීමේ ගාස්තුව", `පාරිභෝගිකයා → ${p.name}`, method, 1500);
+                closeUnlockModal();
+                renderProviders();
+                showToast(
+                    "ගෙවීම සාර්ථකයි!",
+                    `${p.name} ගේ දුරකථන අංකය (${p.phone}) විවෘත කරන ලදී. රු. 1,500 ඔබේ ආදායමට එකතු විය.`
+                );
+            } else if (mode === 'register' && pendingRegistrationData) {
+                const newP = { ...pendingRegistrationData };
+                if (db && currentUser) {
+                    try {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'providers', newP.id), newP);
+                    } catch (err) {
+                        console.error("Error saving new provider:", err);
+                    }
+                } else {
+                    providers.unshift(newP);
+                }
+                await logTransaction(`ලියාපදිංචි ගාස්තුව (${newP.pkgLabel})`, `${newP.name} (${newP.district})`, method, newP.fee);
+                pendingRegistrationData = null;
+                document.getElementById('page-register-form').reset();
+                closeUnlockModal();
+                switchView('marketplace');
+                showToast(
+                    "ලියාපදිංචිය සහ ගෙවීම සාර්ථකයි!",
+                    `${newP.name} ගේ දැන්වීම සජීවීව පළකරන ලදී. රු. ${Number(newP.fee).toLocaleString()} ඔබේ ආදායමට එකතු විය.`
+                );
+            }
+        }
+
+        function closeUnlockModal() {
+            const modal = document.getElementById('unlock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openUnlockedDrawer() {
+            const container = document.getElementById('unlocked-list-container');
+            const drawer = document.getElementById('unlocked-drawer');
+
+            if (unlockedIds.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400">
+                        <i data-lucide="lock" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm font-medium">ඔබ තවමත් කිසිදු අංකයක් ලබාගෙන නැත.</p>
+                    </div>`;
+            } else {
+                container.innerHTML = unlockedIds.map(id => {
+                    const p = providers.find(item => String(item.id) === String(id));
+                    if (!p) return '';
+                    return `
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <div>
+                                <div class="font-bold text-slate-900 text-sm">${p.name}</div>
+                                <div class="text-xs text-slate-500">${p.district} • ${p.category}</div>
+                                <div class="text-sm font-bold text-emerald-700 mt-1">${p.phone}</div>
+                            </div>
+                            <a href="tel:${String(p.phone).replace(/\s/g, '')}" class="bg-brand-teal text-white px-3 py-1.5 rounded-lg text-xs font-bold">අමතන්න</a>
+                        </div>`;
+                }).join('');
+            }
+            drawer.classList.remove('hidden');
+            drawer.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeUnlockedDrawer() {
+            const drawer = document.getElementById('unlocked-drawer');
+            drawer.classList.add('hidden');
+            drawer.classList.remove('flex');
+        }
+
+        function openAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Expose functions to global window for inline HTML handlers
+        window.switchView = switchView;
+        window.applyHeroSearch = applyHeroSearch;
+        window.resetFilters = resetFilters;
+        window.renderProviders = renderProviders;
+        window.openUnlockModal = openUnlockModal;
+        window.closeUnlockModal = closeUnlockModal;
+        window.openUnlockedDrawer = openUnlockedDrawer;
+        window.closeUnlockedDrawer = closeUnlockedDrawer;
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.handlePageRegisterSubmit = handlePageRegisterSubmit;
+        window.processUnifiedPayment = processUnifiedPayment;
+        window.copyBankAccount = copyBankAccount;
+        window.saveBankSettings = saveBankSettings;
+        window.savePayoutPreferences = savePayoutPreferences;
+        window.simulateWithdraw = simulateWithdraw;
+
+        // Initial Bootstrap
+        document.addEventListener('DOMContentLoaded', () => {
+            initFirebase();
+            renderProviders();
+            updateRevenueDisplays();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
+```
